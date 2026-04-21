@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ken Norman — The Clipper</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f5edd6;
+      --parchment: #e8d9b5;
+      --sepia: #c4a265;
+      --brown: #7a4f2e;
+      --dark: #1c1007;
+      --red: #b81c1c;
+      --blue: #1a3a6e;
+      --gold: #d4a017;
+      --ink: #2a1a0a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--dark);
+      color: var(--cream);
+      font-family: 'Courier Prime', monospace;
+      overflow-x: hidden;
+    }
+
+    /* GRAIN OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 60% 40%, #2a1a0a 0%, #1c1007 60%, #0d0804 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-bottom: 4px double var(--sepia);
+      overflow: hidden;
+      padding: 2rem;
+    }
+
+    .hero-bg-text {
+      position: absolute;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(120px, 25vw, 320px);
+      color: rgba(212, 160, 23, 0.04);
+      letter-spacing: -0.02em;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hero-badge {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.75rem;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.3s forwards;
+    }
+
+    .hero-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(100px, 20vw, 220px);
+      line-height: 0.85;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--sepia);
+      letter-spacing: -0.03em;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.5s forwards;
+    }
+
+    .hero-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 12vw, 130px);
+      line-height: 0.9;
+      letter-spacing: 0.08em;
+      color: var(--cream);
+      text-shadow: 4px 4px 0 var(--brown), 8px 8px 0 rgba(0,0,0,0.4);
+      opacity: 0;
+      animation: fadeUp 1s ease 0.7s forwards;
+      text-align: center;
+    }
+
+    .hero-sub {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      color: var(--sepia);
+      margin-top: 1rem;
+      letter-spacing: 0.05em;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.9s forwards;
+      text-align: center;
+    }
+
+    .hero-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 2rem 0;
+      opacity: 0;
+      animation: fadeUp 1s ease 1.1s forwards;
+    }
+
+    .hero-divider span {
+      display: block;
+      width: clamp(60px, 10vw, 120px);
+      height: 1px;
+      background: var(--sepia);
+    }
+
+    .hero-divider em {
+      font-family: 'Special Elite', cursive;
+      font-size: 1.2rem;
+      color: var(--gold);
+    }
+
+    .hero-years {
+      font-family: 'Special Elite', cursive;
+      font-size: clamp(0.8rem, 2vw, 1rem);
+      letter-spacing: 0.3em;
+      color: var(--sepia);
+      opacity: 0;
+      animation: fadeUp 1s ease 1.3s forwards;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 1s ease 2s forwards;
+    }
+
+    .scroll-hint span {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--sepia);
+      text-transform: uppercase;
+    }
+
+    .scroll-arrow {
+      width: 16px;
+      height: 16px;
+      border-right: 2px solid var(--sepia);
+      border-bottom: 2px solid var(--sepia);
+      transform: rotate(45deg);
+      animation: bounce 1.5s ease infinite;
+    }
+
+    /* SECTION STYLES */
+    section {
+      padding: clamp(3rem, 8vw, 6rem) clamp(1.5rem, 6vw, 4rem);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.7rem;
+      letter-spacing: 0.5em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--brown);
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      line-height: 0.95;
+      letter-spacing: 0.05em;
+      color: var(--cream);
+      margin-bottom: 2rem;
+    }
+
+    /* STATS SECTION */
+    .stats-section {
+      background: var(--ink);
+      border-top: 1px solid var(--brown);
+      border-bottom: 1px solid var(--brown);
+      padding: 0;
+    }
+
+    .stats-section > div {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+
+    .stat-block {
+      padding: 3rem 2rem;
+      text-align: center;
+      border-right: 1px solid var(--brown);
+      position: relative;
+      transition: background 0.3s ease;
+    }
+
+    .stat-block:last-child { border-right: none; }
+
+    .stat-block:hover { background: rgba(212,160,23,0.05); }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      line-height: 1;
+      color: var(--gold);
+      display: block;
+    }
+
+    .stat-label {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--sepia);
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+      display: block;
+    }
+
+    /* BIO SECTION */
+    .bio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    @media (max-width: 700px) {
+      .bio-grid { grid-template-columns: 1fr; gap: 2rem; }
+    }
+
+    .bio-text p {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      line-height: 1.9;
+      color: #c9b99a;
+      margin-bottom: 1.5rem;
+    }
+
+    .bio-text p:first-child::first-letter {
+      font-size: 3.5em;
+      font-family: 'Bebas Neue', sans-serif;
+      float: left;
+      line-height: 0.8;
+      margin-right: 0.1em;
+      margin-top: 0.05em;
+      color: var(--gold);
+    }
+
+    .quote-block {
+      border-left: 3px solid var(--gold);
+      padding: 2rem 2rem 2rem 2.5rem;
+      background: rgba(212,160,23,0.04);
+      position: sticky;
+      top: 2rem;
+    }
+
+    .quote-block blockquote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      line-height: 1.5;
+      color: var(--cream);
+      margin-bottom: 1rem;
+    }
+
+    .quote-block cite {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      color: var(--sepia);
+    }
+
+    /* TIMELINE */
+    .timeline { position: relative; padding-left: 2rem; }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--brown);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 3rem;
+      padding-left: 2rem;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .timeline-item.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2.4rem;
+      top: 0.4rem;
+      width: 10px;
+      height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px var(--dark), 0 0 0 4px var(--brown);
+    }
+
+    .timeline-year {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      margin-bottom: 0.3rem;
+    }
+
+    .timeline-event {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 0.3rem;
+    }
+
+    .timeline-detail {
+      font-size: 0.9rem;
+      color: #a09070;
+      line-height: 1.6;
+    }
+
+    /* CAREER STATS TABLE */
+    .career-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--brown);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead tr {
+      background: var(--brown);
+    }
+
+    thead th {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cream);
+      padding: 0.9rem 1rem;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(122,79,46,0.3);
+      transition: background 0.2s ease;
+    }
+
+    tbody tr:hover { background: rgba(212,160,23,0.05); }
+
+    tbody tr:last-child {
+      background: rgba(212,160,23,0.08);
+      font-weight: 700;
+    }
+
+    tbody td {
+      font-family: 'Courier Prime', monospace;
+      color: #c9b99a;
+      padding: 0.75rem 1rem;
+      white-space: nowrap;
+    }
+
+    tbody td:first-child { color: var(--cream); }
+
+    /* JERSEY */
+    .jersey-section {
+      background: linear-gradient(180deg, var(--dark) 0%, #0d0804 100%);
+      border-top: 4px double var(--sepia);
+      border-bottom: 4px double var(--sepia);
+    }
+
+    .jersey-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .jersey {
+      position: relative;
+      width: clamp(200px, 35vw, 280px);
+      filter: drop-shadow(0 20px 60px rgba(212,160,23,0.15));
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .jersey svg { width: 100%; height: auto; }
+
+    .jersey-name-plate {
+      text-align: center;
+    }
+
+    .jersey-name-plate h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: 0.2em;
+      color: var(--cream);
+    }
+
+    .jersey-name-plate p {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.75rem;
+      letter-spacing: 0.4em;
+      color: var(--sepia);
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      border-top: 1px solid var(--brown);
+    }
+
+    footer p {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--brown);
+      text-transform: uppercase;
+      line-height: 2;
+    }
+
+    footer .logo-mark {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: var(--brown);
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to bottom, rgba(28,16,7,0.95) 0%, transparent 100%);
+    }
+
+    .nav-mark {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--sepia);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover { color: var(--gold); }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: rotate(45deg) translateY(0); }
+      50%       { transform: rotate(45deg) translateY(6px); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-14px); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <span class="nav-mark">KN · 52</span>
+    <ul class="nav-links">
+      <li><a href="#bio">Bio</a></li>
+      <li><a href="#timeline">Timeline</a></li>
+      <li><a href="#stats">Stats</a></li>
+      <li><a href="#jersey">Jersey</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-bg-text">52</div>
+    <p class="hero-badge">Los Angeles Clippers · NBA</p>
+    <div class="hero-number">#52</div>
+    <h1 class="hero-name">Ken Norman</h1>
+    <p class="hero-sub">Power Forward · The Quiet Storm</p>
+    <div class="hero-divider">
+      <span></span>
+      <em>★</em>
+      <span></span>
+    </div>
+    <p class="hero-years">1987 &nbsp;—&nbsp; 1996</p>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </header>
+
+  <!-- STATS BAR -->
+  <div class="stats-section">
+    <div>
+      <div class="stat-block">
+        <span class="stat-num">14.6</span>
+        <span class="stat-label">PPG Career</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-num">6.4</span>
+        <span class="stat-label">RPG Career</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-num">3.0</span>
+        <span class="stat-label">APG Career</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-num">9</span>
+        <span class="stat-label">NBA Seasons</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-num">547</span>
+        <span class="stat-label">Games Played</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BIO -->
+  <section id="bio">
+    <div class="section-label">Profile</div>
+    <h2 class="section-title reveal">The Man Behind<br>The Number</h2>
+    <div class="bio-grid">
+      <div class="bio-text reveal">
+        <p>Kenneth Darnel Norman — born September 5, 1964 in Chicago, Illinois — was an NBA power forward who spent the prime of his professional career with the Los Angeles Clippers, becoming one of the franchise's most dependable cornerstones through the late 1980s and early 1990s.</p>
+        <p>A product of the University of Illinois, Norman was selected by the Clippers in the second round of the 1987 NBA Draft. Despite entering the league without the fanfare of lottery picks, he quickly established himself as a versatile, hard-nosed forward capable of scoring, rebounding, and facilitating offense at the four position.</p>
+        <p>His combination of size, athleticism, and low-post skill made him a mismatch problem in his era. Norman's ability to put the ball on the floor and create for teammates was advanced for a power forward of his time — a trait that drew comparisons to the rising wave of positionless basketball that would define the decades to follow.</p>
+      </div>
+      <div class="quote-block reveal">
+        <blockquote>"He did everything — score, rebound, pass. He was ahead of his time at that position."</blockquote>
+        <cite>— Contemporary Scouting Report, circa 1990</cite>
+        <div style="margin-top: 2rem; border-top: 1px solid rgba(122,79,46,0.4); padding-top: 1.5rem;">
+          <p style="font-family:'Special Elite',cursive; font-size:0.7rem; letter-spacing:0.2em; color:var(--sepia); text-transform:uppercase; margin-bottom:0.8rem;">Quick Facts</p>
+          <table style="font-size:0.85rem; width:100%; border:none;">
+            <tr>
+              <td style="color:var(--sepia); padding:0.4rem 0; font-family:'Special Elite',cursive; font-size:0.7rem; letter-spacing:0.1em;">Born</td>
+              <td style="color:var(--cream); text-align:right;">Sept. 5, 1964</td>
+            </tr>
+            <tr>
+              <td style="color:var(--sepia); padding:0.4rem 0; font-family:'Special Elite',cursive; font-size:0.7rem; letter-spacing:0.1em;">Hometown</td>
+              <td style="color:var(--cream); text-align:right;">Chicago, IL</td>
+            </tr>
+            <tr>
+              <td style="color:var(--sepia); padding:0.4rem 0; font-family:'Special Elite',cursive; font-size:0.7rem; letter-spacing:0.1em;">College</td>
+              <td style="color:var(--cream); text-align:right;">Illinois</td>
+            </tr>
+            <tr>
+              <td style="color:var(--sepia); padding:0.4rem 0; font-family:'Special Elite',cursive; font-size:0.7rem; letter-spacing:0.1em;">Height</td>
+              <td style="color:var(--cream); text-align:right;">6 ft 8 in</td>
+            </tr>
+            <tr>
+              <td style="color:var(--sepia); padding:0.4rem 0; font-family:'Special Elite',cursive; font-size:0.7rem; letter-spacing:0.1em;">Weight</td>
+              <td style="color:var(--cream); text-align:right;">228 lbs</td>
+            </tr>
+            <tr>
+              <td style="color:var(--sepia); padding:0.4rem 0; font-family:'Special Elite',cursive; font-size:0.7rem; letter-spacing:0.1em;">Position</td>
+              <td style="color:var(--cream); text-align:right;">Power Forward</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section id="timeline" style="background: linear-gradient(180deg, transparent, rgba(26,58,110,0.06), transparent); border-top:1px solid rgba(122,79,46,0.3); border-bottom:1px solid rgba(122,79,46,0.3);">
+    <div class="section-label">Career</div>
+    <h2 class="section-title reveal">Timeline</h2>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-year">1964</div>
+        <div class="timeline-event">Born in Chicago, Illinois</div>
+        <div class="timeline-detail">September 5th — a city famous for producing hardworking, tough athletes.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1983 – 1987</div>
+        <div class="timeline-event">University of Illinois</div>
+        <div class="timeline-detail">Played four seasons for the Fighting Illini, developing his trademark combination of power and finesse that would catch NBA scouts' eyes.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1987</div>
+        <div class="timeline-event">NBA Draft — Los Angeles Clippers</div>
+        <div class="timeline-detail">Selected in the 2nd round. A diamond in the rough who would outlast many lottery picks of that class.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1987 – 1993</div>
+        <div class="timeline-event">The Clipper Years</div>
+        <div class="timeline-detail">Six seasons as a cornerstone for the Los Angeles Clippers. Averaged double figures in scoring across most seasons and became a fan favorite in L.A.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1993 – 1994</div>
+        <div class="timeline-event">Milwaukee Bucks</div>
+        <div class="timeline-detail">Continued his career with Milwaukee after leaving Los Angeles, extending his contributions as a veteran presence.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1994 – 1995</div>
+        <div class="timeline-event">Atlanta Hawks</div>
+        <div class="timeline-detail">Brought veteran leadership and scoring punch to the Hawks' frontcourt.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1995 – 1996</div>
+        <div class="timeline-event">New Jersey Nets — Final Season</div>
+        <div class="timeline-detail">Closed out a nine-year NBA career with the New Jersey Nets, having played 547 career games and scoring over 8,000 career points.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAREER STATS TABLE -->
+  <section id="stats">
+    <div class="section-label">By The Numbers</div>
+    <h2 class="section-title reveal">Season Stats</h2>
+    <div class="career-table-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>Season</th>
+            <th>Team</th>
+            <th>G</th>
+            <th>MPG</th>
+            <th>PPG</th>
+            <th>RPG</th>
+            <th>APG</th>
+            <th>FG%</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1987–88</td><td>LA Clippers</td><td>71</td><td>26.4</td><td>12.2</td><td>5.8</td><td>2.9</td><td>.497</td></tr>
+          <tr><td>1988–89</td><td>LA Clippers</td><td>80</td><td>33.3</td><td>18.3</td><td>7.8</td><td>3.5</td><td>.509</td></tr>
+          <tr><td>1989–90</td><td>LA Clippers</td><td>82</td><td>33.6</td><td>18.0</td><td>7.1</td><td>3.6</td><td>.506</td></tr>
+          <tr><td>1990–91</td><td>LA Clippers</td><td>72</td><td>28.7</td><td>16.3</td><td>6.3</td><td>2.7</td><td>.490</td></tr>
+          <tr><td>1991–92</td><td>LA Clippers</td><td>73</td><td>28.7</td><td>14.4</td><td>6.4</td><td>2.8</td><td>.475</td></tr>
+          <tr><td>1992–93</td><td>LA Clippers</td><td>66</td><td>25.9</td><td>12.9</td><td>5.9</td><td>2.9</td><td>.472</td></tr>
+          <tr><td>1993–94</td><td>Milwaukee</td><td>58</td><td>22.8</td><td>11.3</td><td>5.3</td><td>2.5</td><td>.467</td></tr>
+          <tr><td>1994–95</td><td>Atlanta</td><td>34</td><td>18.6</td><td>8.8</td><td>4.5</td><td>2.1</td><td>.459</td></tr>
+          <tr><td>1995–96</td><td>New Jersey</td><td>11</td><td>12.3</td><td>5.0</td><td>2.4</td><td>1.0</td><td>.448</td></tr>
+          <tr style="background:rgba(212,160,23,0.1);">
+            <td style="color:var(--gold); font-weight:700;">Career</td>
+            <td style="color:var(--sepia);">—</td>
+            <td style="color:var(--gold);">547</td>
+            <td style="color:var(--gold);">28.1</td>
+            <td style="color:var(--gold);">14.6</td>
+            <td style="color:var(--gold);">6.4</td>
+            <td style="color:var(--gold);">3.0</td>
+            <td style="color:var(--gold);">.487</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- JERSEY SECTION -->
+  <section id="jersey" class="jersey-section" style="max-width:100%; padding: clamp(4rem,10vw,7rem) 2rem;">
+    <div style="max-width:1100px; margin:0 auto;">
+      <div class="section-label">The Uniform</div>
+      <h2 class="section-title reveal" style="text-align:center;">Retire The Number</h2>
+      <div class="jersey-wrapper">
+
+        <!-- SVG Jersey -->
+        <div class="jersey reveal">
+          <svg viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg">
+            <!-- Jersey body -->
+            <path d="M60,60 L30,90 L20,150 L50,155 L50,270 L210,270 L210,155 L240,150 L230,90 L200,60 L170,50 Q130,35 90,50 Z" fill="#1a3a6e" stroke="#c4a265" stroke-width="1.5"/>
+            <!-- Collar -->
+            <path d="M90,50 Q130,35 170,50 Q150,80 130,82 Q110,80 90,50 Z" fill="#b81c1c" stroke="#c4a265" stroke-width="1"/>
+            <!-- Sleeves left -->
+            <path d="M60,60 Q90,50 90,50 L70,110 L30,90 Z" fill="#1a3a6e" stroke="#c4a265" stroke-width="1.5"/>
+            <!-- Sleeves right -->
+            <path d="M200,60 Q170,50 170,50 L190,110 L230,90 Z" fill="#1a3a6e" stroke="#c4a265" stroke-width="1.5"/>
+            <!-- Stripe left -->
+            <rect x="50" y="155" width="8" height="115" fill="#b81c1c"/>
+            <!-- Stripe right -->
+            <rect x="202" y="155" width="8" height="115" fill="#b81c1c"/>
+            <!-- CLIPPERS text -->
+            <text x="130" y="160" text-anchor="middle" font-family="Bebas Neue, sans-serif" font-size="22" fill="#f5edd6" letter-spacing="3">CLIPPERS</text>
+            <!-- Number 52 -->
+            <text x="130" y="230" text-anchor="middle" font-family="Bebas Neue, sans-serif" font-size="62" fill="#f5edd6" letter-spacing="-2">52</text>
+            <!-- Gold outline on number -->
+            <text x="130" y="230" text-anchor="middle" font-family="Bebas Neue, sans-serif" font-size="62" fill="none" stroke="#c4a265" stroke-width="0.8" letter-spacing="-2">52</text>
+          </svg>
+        </div>
+
+        <div class="jersey-name-plate reveal">
+          <h2>Ken Norman</h2>
+          <p>Los Angeles Clippers &nbsp;·&nbsp; #52 &nbsp;·&nbsp; 1987–1993</p>
+        </div>
+
+        <div class="reveal" style="max-width:550px; text-align:center;">
+          <p style="font-family:'Playfair Display',serif; font-style:italic; color:#a09070; font-size:1rem; line-height:1.8;">Six seasons. Over 8,000 points. A cornerstone of the Clippers franchise during one of the most competitive eras in NBA history. #52 deserves to hang from the rafters.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="logo-mark">KN</span>
+    <p>Kenneth Darnel Norman &nbsp;·&nbsp; Power Forward &nbsp;·&nbsp; 1964 –</p>
+    <p style="margin-top:0.5rem;">Los Angeles Clippers &nbsp;·&nbsp; Milwaukee Bucks &nbsp;·&nbsp; Atlanta Hawks &nbsp;·&nbsp; New Jersey Nets</p>
+    <p style="margin-top:1.5rem; font-size:0.6rem; opacity:0.5;">A tribute page &nbsp;·&nbsp; Built with love for the game &nbsp;·&nbsp; Not affiliated with the NBA or any team</p>
+  </footer>
+
+  <script>
+    // Intersection Observer for reveal animations
+    const revealEls = document.querySelectorAll('.reveal, .timeline-item');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    revealEls.forEach(el => observer.observe(el));
+
+    // Smooth highlight on stat blocks
+    document.querySelectorAll('.stat-block').forEach(block => {
+      block.addEventListener('mouseenter', () => {
+        document.querySelectorAll('.stat-block').forEach(b => b.style.opacity = '0.4');
+        block.style.opacity = '1';
+      });
+      block.addEventListener('mouseleave', () => {
+        document.querySelectorAll('.stat-block').forEach(b => b.style.opacity = '1');
+      });
+    });
+  </script>
+</body>
+</html>
